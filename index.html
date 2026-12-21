@@ -136,7 +136,7 @@ dialog>*{overflow-y:auto;padding:0 18px 18px;overscroll-behavior:contain}
 <div id="spl" role="status" aria-label="Cargando"><img src="logo-512.png" alt=""><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pe" cx=".36" cy=".32" r=".8"><stop stop-color="#f2ff8a"/><stop offset=".6" stop-color="#dff24a"/><stop offset="1" stop-color="#a9bd22"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#pe)"/><path d="M18 14Q44 50 18 86M82 14Q56 50 82 86" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
 <div id="ini" hidden></div>
 <div id="tr" aria-hidden="true"><svg viewBox="0 0 150 150"><g class="pa"><rect x="33" y="96" width="14" height="40" rx="6" fill="#0d1b3d"/><ellipse cx="40" cy="62" rx="30" ry="38" fill="#0d1b3d"/><ellipse cx="40" cy="62" rx="24" ry="32" fill="#2a3f74"/><g fill="#0d1b3d"><circle cx="32" cy="50" r="2.500"/><circle cx="48" cy="50" r="2.500"/><circle cx="40" cy="62" r="2.500"/><circle cx="32" cy="74" r="2.500"/><circle cx="48" cy="74" r="2.500"/></g></g><g class="bo"><circle cx="88" cy="58" r="15" fill="#dff24a"/><path d="M78 47q9 11 0 22M98 47q-9 11 0 22" fill="none" stroke="#fff" stroke-width="2.500"/></g></svg></div>
-<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">RD Padel</h1><span id="ver">versión 12</span><button id="mas" hidden>Alumno nuevo</button></header>
+<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">RD Padel</h1><span id="ver">versión 13</span><button id="mas" hidden>Alumno nuevo</button></header>
 <div id="av" hidden></div>
 <main id="app"></main>
 <dialog id="dl"></dialog><div id="to" role="status" aria-live="polite" popover="manual"></div>
@@ -260,6 +260,16 @@ const A={volver:()=>inicio(),soy:d=>{$('ini').innerHTML=`<div><img src="logo-512
  borrar2:(d,b)=>intenta(async()=>{const n=tot(D.alumnos.find(x=>x.id===sel));await api('borrar',{alumno:sel});sel=null;$('dl').close();toast(n+' fue borrado.','info');await carga()},b)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b)});
 $('atras').onclick=()=>pasa(()=>{if(sel&&innerWidth<=760)sel=null;else{sel=null;vista='inicio'}firma='';pinta()});
+// Botón atrás del teléfono: vuelve dentro de la app (cierra la hoja, sale del chat, vuelve al inicio).
+// Solo en la pantalla principal pregunta, con una hoja de la app, si querés salir.
+let armado=false,saliendo=false;const arma=()=>{if(!armado){armado=true;history.pushState({rd:1},'',location.href)}};
+const atrasApp=()=>{const d=$('dl');if(d.open){d.close();return true}
+ if(!$('ini').hidden){if($('ini').querySelector('#pega')){inicio();return true}return false}
+ if(D&&P()&&(sel||vista!=='inicio')){$('atras').onclick();return true}return false};
+const salir=()=>open(`<div class="sh">${cab('¿Salir de RD Padel?','Tus clases y mensajes quedan guardados. Los avisos te siguen llegando.')}<div class="pie"><button class="b d" data-a="salir">Salir</button><button class="b p" type="button" data-a="x">Quedarme</button></div></div>`);
+A.salir=()=>{saliendo=true;$('dl').close();history.back();setTimeout(()=>{saliendo=false;window.close()},1500)};
+history.replaceState({rd:0},'',location.href);arma();addEventListener('pointerdown',arma,true);
+addEventListener('popstate',()=>{if(saliendo){history.back();return}armado=false;arma();if(!atrasApp())salir()});
 $('mas').onclick=()=>ficha({});
 document.addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('button');
  if(e.target.id==='env'){const x=$('tx').value.trim();if(!x||e.target._o)return;e.target._o=1;intenta(async()=>{await api('mensaje',{texto:x,alumno:sel});if($('tx'))$('tx').value='';$('tx')?.focus();await carga()},null).finally(()=>e.target._o=0)}
