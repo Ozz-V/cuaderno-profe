@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#0d1b3d,#eef3ff);--mut:light-dark(#53607d,#a9b6d6);--line:light-dark(#d5dceb,#2b3c63);--soft:light-dark(#eef3fd,#142447);--blue:#1553c7;--act:light-dark(#1553c7,#8fb6ff);--ball:#dff24a;--bad:light-dark(#b3261e,#ff9d94);--ok:light-dark(#146c3c,#7fdca4)}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;position:fixed;inset:0 0 auto 0;width:100%}
 h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}h1{font-size:26px}h2{font-size:25px}p{margin:0}
 button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .b{min-height:46px;border-radius:10px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700;padding:6px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -34,10 +34,12 @@ textarea{min-height:70px;resize:vertical}.t2{display:grid;grid-template-columns:
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 20px));max-height:calc(100% - 20px);padding:20px}dialog::backdrop{background:#0b1730b8}dialog form,.sh{display:grid;gap:13px}label{font-weight:600;font-size:14px;display:grid;gap:4px}ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #qr{background:#fff;padding:14px;border-radius:10px;justify-self:center}#qr svg{display:block;width:210px;height:210px}
 #to{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;width:max-content;max-width:92vw;z-index:9}#to:empty{display:none}
-.tec #av,.tec #cl .r,.tec #cl .f{display:none!important}.tec .cl{padding-block:8px}
+#ver{font-size:13px;opacity:.8;white-space:nowrap}
+/* poco alto = teclado abierto: queda solo lo necesario para escribir */
+@media(max-height:540px) and (max-width:760px){#av,#cl .r,#cl .f{display:none!important}.cl{padding-block:8px}}
 @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#lista{border:0}#app.ch #lista,#app:not(.ch):not(.al) #chat{display:none}}
 </style></head><body>
-<header><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><button id="mas" hidden>Alumno nuevo</button></header>
+<header><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 5</span><button id="mas" hidden>Alumno nuevo</button></header>
 <div id="av" hidden></div>
 <main id="app"><div class="vac"><p>Cargando…</p></div></main>
 <dialog id="dl"></dialog><div id="to" role="status"></div>
@@ -119,9 +121,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||e
 setInterval(()=>{if(D&&document.visibilityState==='visible'&&Date.now()-ultimo>4500)carga()},5000);
 document.addEventListener('visibilitychange',()=>{if(D&&document.visibilityState==='visible')carga()});
 let chica=innerWidth<=760;addEventListener('resize',()=>{const n=innerWidth<=760;if(n!==chica){chica=n;if(D)pinta()}});
-// Con el teclado abierto la app ocupa solo lo que queda visible, y se esconde lo que no hace falta para escribir.
-const vv=window.visualViewport,alto=()=>{const h=Math.round(vv.height);document.body.style.height=h+'px';const t=h<540&&document.activeElement?.id==='tx';if(document.body.classList.toggle('tec',t))scrollTo(0,0);if($('ms'))$('ms').scrollTop=1e9};
-if(vv&&matchMedia('(pointer:coarse)').matches)vv.addEventListener('resize',alto);
+// En Android el alto lo resuelve el navegador (interactive-widget), sin código. Solo iPhone necesita ayuda.
+if(ios&&window.visualViewport){const vv=window.visualViewport;let u=0;vv.addEventListener('resize',()=>{const h=Math.round(vv.height);if(Math.abs(h-u)<80)return;u=h;document.body.style.height=h+'px'})}
 if(!OK.test(t))sin('Falta tu link personal');else inicioSW().then(carga);
 }
 </script></body></html>
