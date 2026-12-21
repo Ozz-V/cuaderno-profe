@@ -20,3 +20,11 @@ alter table public.avisos enable row level security;
 alter table public.config enable row level security;
 revoke all on public.profes, public.alumnos, public.clases, public.mensajes, public.avisos, public.config from anon, authenticated;
 grant select, insert, update, delete on public.profes, public.alumnos, public.clases, public.mensajes, public.avisos, public.config to service_role;
+
+alter table public.alumnos
+  add column apellido text not null default '' check (length(apellido) <= 60),
+  add column telefono text not null default '' check (telefono ~ '^([0-9]{8,15})?$'),
+  add column correo text not null default '' check (length(correo) <= 120),
+  add column genero text not null default '' check (genero in ('','Mujer','Varón','Otro')),
+  add column nivel text not null default '' check (nivel in ('','Inicial','Intermedio','Avanzado','Competición')),
+  add column nota text not null default '' check (length(nota) <= 500);

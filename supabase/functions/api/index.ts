@@ -13,8 +13,8 @@ async function quien(t: unknown): Promise<Quien | null> {
   if (typeof t !== "string" || !/^[0-9a-f]{40,64}$/.test(t)) return null;
   const p = ok(await db.from("profes").select("id,nombre").eq("token_hash", await sha(t)).maybeSingle());
   if (p) return { rol: "profe", profe: p };
-  const a = ok(await db.from("alumnos").select("id,nombre,profes(id,nombre)").eq("token", t).maybeSingle()) as any;
-  return a ? { rol: "alumno", profe: a.profes, alumno: { id: a.id, nombre: a.nombre } } : null;
+  const a = ok(await db.from("alumnos").select("id,nombre,apellido,profes(id,nombre)").eq("token", t).maybeSingle()) as any;
+  return a ? { rol: "alumno", profe: a.profes, alumno: { id: a.id, nombre: `${a.nombre} ${a.apellido}`.trim() } } : null;
 }
 let vapid: Vapid | null = null;
 async function claves() {
@@ -39,6 +39,19 @@ async function mensaje(q: Quien, alumno: string, texto: string) {
   return await avisar(q.profe.id, q.rol === "profe" ? alumno : null, q.rol === "profe" ? q.profe.nombre : q.alumno!.nombre, texto);
 }
 const txt = (x: unknown, n: number, m: string) => { const t = typeof x === "string" ? x.trim() : ""; if (!t || t.length > n) throw new Mal(m); return t; };
+const una = (x: unknown, l: string[]) => typeof x === "string" && l.includes(x) ? x : "";
+const corto = (x: unknown, n: number) => typeof x === "string" ? x.trim().slice(0, n) : "";
+// Teléfono en formato internacional: 0981 123 456 pasa a 595981123456.
+function tel(x: unknown) {
+  let d = corto(x, 40).replace(/\D/g, ""); if (!d) return "";
+  if (d.startsWith("00")) d = d.slice(2); else if (d[0] === "0") d = "595" + d.slice(1); else if (d.length === 9 && d[0] === "9") d = "595" + d;
+  if (d.length < 11 || d.length > 15) throw new Mal("Ese número de WhatsApp parece incompleto.");
+  return d;
+}
+function datos(b: any) {
+  const correo = corto(b.correo, 120); if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) throw new Mal("Ese correo no parece válido.");
+  return { nombre: txt(b.nombre, 60, "Escribí el nombre."), apellido: corto(b.apellido, 60), telefono: tel(b.telefono), correo, genero: una(b.genero, ["Mujer", "Varón", "Otro"]), nivel: una(b.nivel, ["Inicial", "Intermedio", "Avanzado", "Competición"]), nota: corto(b.nota, 500) };
+}
 const UU = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 async function mio(q: Quien, id: unknown) {
   if (typeof id !== "string" || !UU.test(id)) throw new Mal("Alumno no encontrado.");
@@ -61,7 +74,7 @@ Deno.serve(async (req) => {
         let c = db.from("clases").select("id,alumno_id,inicio,estado").eq("profe_id", q.profe.id).gt("inicio", desde).order("inicio").limit(100);
         let m = db.from("mensajes").select("id,alumno_id,de,texto,leido,creado").eq("profe_id", q.profe.id).order("id", { ascending: false }).limit(300);
         if (!P) { c = c.eq("alumno_id", A!); m = m.eq("alumno_id", A!).limit(100); }
-        const [C, M, L] = await Promise.all([c, m, P ? db.from("alumnos").select("id,nombre,token").eq("profe_id", q.profe.id).order("nombre") : Promise.resolve({ data: [], error: null })]);
+        const [C, M, L] = await Promise.all([c, m, P ? db.from("alumnos").select("id,nombre,apellido,telefono,correo,genero,nivel,nota,token").eq("profe_id", q.profe.id).order("nombre") : Promise.resolve({ data: [], error: null })]);
         return R({ rol: q.rol, profe: q.profe.nombre, alumno: q.alumno?.nombre, clave: (await claves()).publica, clases: ok(C), mensajes: ok(M as any), alumnos: ok(L as any) });
       }
       case "mensaje": { const a = P ? (await mio(q, b.alumno)).id : A!; return R({ avisos: await mensaje(q, a, txt(b.texto, 500, "Escribí un mensaje de hasta 500 letras.")) }); }
@@ -78,7 +91,8 @@ Deno.serve(async (req) => {
         if (b.r !== "tarde") ok(await db.from("clases").update({ estado: b.r }).eq("id", c.id));
         return R({ avisos: await mensaje(q, A!, ({ va: "Voy a la clase del ", no_puede: "No puedo ir a la clase del ", tarde: "Llego tarde a la clase del " } as any)[b.r] + fecha(c.inicio) + ".") });
       }
-      case "alumno": { if (!P) break; const n = ok(await db.from("alumnos").select("id").eq("profe_id", q.profe.id)); if (n!.length >= 60) throw new Mal("Llegaste al máximo de alumnos de la prueba."); return R(ok(await db.from("alumnos").insert({ profe_id: q.profe.id, nombre: txt(b.nombre, 60, "Escribí el nombre del alumno.") }).select("id").single())); }
+      case "alumno": { if (!P) break; const n = ok(await db.from("alumnos").select("id").eq("profe_id", q.profe.id)); if (n!.length >= 60) throw new Mal("Llegaste al máximo de alumnos de la prueba."); return R(ok(await db.from("alumnos").insert({ profe_id: q.profe.id, ...datos(b) }).select("id").single())); }
+      case "editar": { if (!P) break; const a = await mio(q, b.alumno); ok(await db.from("alumnos").update(datos(b)).eq("id", a.id)); return R({}); }
       case "borrar": { if (!P) break; const a = await mio(q, b.alumno); ok(await db.from("alumnos").delete().eq("id", a.id)); return R({}); }
       case "clase": { if (!P) break; const a = await mio(q, b.alumno), d = new Date(b.inicio); if (isNaN(+d) || +d < Date.now() || +d > Date.now() + 366 * 864e5) throw new Mal("Elegí una fecha futura."); ok(await db.from("clases").insert({ profe_id: q.profe.id, alumno_id: a.id, inicio: d.toISOString() })); return R({ avisos: await avisar(q.profe.id, a.id, "Nueva clase con " + q.profe.nombre, fecha(d.toISOString())) }); }
     }
