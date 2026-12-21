@@ -3,7 +3,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // Pide siempre la última versión de la página, sin quedarse con la guardada.
 self.addEventListener('fetch', e => { if (e.request.mode === 'navigate') e.respondWith(fetch(e.request.url, { cache: 'no-cache' })); });
-const muestra = (t, o) => self.registration.showNotification(t, { icon: 'icono-192.png', badge: 'insignia.png', lang: 'es', ...o });
+const muestra = (t, o) => self.registration.showNotification(t, { icon: 'logo-192.png', badge: 'insignia.png', lang: 'es', ...o });
 const ventanas = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}

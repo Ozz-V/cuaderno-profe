@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1553c7">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Profe">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="logo-180.png"><link rel="icon" href="logo-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#0d1b3d,#eef3ff);--mut:light-dark(#53607d,#a9b6d6);--line:light-dark(#d5dceb,#2b3c63);--soft:light-dark(#eef3fd,#142447);--blue:#1553c7;--act:light-dark(#1553c7,#8fb6ff);--ball:#dff24a;--bad:light-dark(#b3261e,#ff9d94);--ok:light-dark(#146c3c,#7fdca4)}
@@ -30,6 +30,10 @@ header button{background:none;border:0;color:#fff;font-weight:700;min-height:44p
 input,select,textarea{font:inherit;color:inherit;min-height:46px;width:100%;border:1.5px solid light-dark(#8793ad,#5d7099);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
 textarea{min-height:70px;resize:vertical}.t2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fr{display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0;scrollbar-width:none}.fr button{flex:none;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:none;padding:4px 14px;font-weight:600}
+header img{width:36px;height:36px;border-radius:9px;flex:none}header h1{flex:1}
+#ini{position:fixed;inset:0;z-index:8;overflow-y:auto;color:#fff;background:linear-gradient(145deg,#1c57cc,#153a86 45%,#0c1730);display:grid;place-items:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+#ini>div{display:grid;gap:14px;width:100%;max-width:360px;justify-items:center}#ini img{width:min(46vw,210px,32vh);border-radius:22.5%;box-shadow:0 18px 50px #0008}#ini h1{font-size:44px;margin-top:8px}#ini p{font-size:18px;margin-bottom:10px;text-wrap:balance}
+#ini .b{width:100%;min-height:54px;font-size:18px}#ini .b:not(.y){border-color:#ffffff99;color:#fff}#ini form{display:grid;gap:10px;width:100%}#ini input{background:#fff;color:#0d1b3d;border-color:#fff}
 .vac{margin:auto;text-align:center;padding:24px;max-width:420px;display:grid;gap:12px;color:var(--mut)}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 20px));max-height:calc(100% - 20px);padding:20px}dialog::backdrop{background:#0b1730b8}dialog form,.sh{display:grid;gap:13px}label{font-weight:600;font-size:14px;display:grid;gap:4px}ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #qr{background:#fff;padding:14px;border-radius:10px;justify-self:center}#qr svg{display:block;width:210px;height:210px}
@@ -39,7 +43,8 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 @media(max-height:540px) and (max-width:760px){#av,#cl .r,#cl .f{display:none!important}.cl{padding-block:8px}}
 @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#lista{border:0}#app.ch #lista,#app:not(.ch):not(.al) #chat{display:none}}
 </style></head><body>
-<header><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 5</span><button id="mas" hidden>Alumno nuevo</button></header>
+<div id="ini" hidden></div>
+<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 6</span><button id="mas" hidden>Alumno nuevo</button></header>
 <div id="av" hidden></div>
 <main id="app"><div class="vac"><p>Cargando…</p></div></main>
 <dialog id="dl"></dialog><div id="to" role="status"></div>
@@ -83,6 +88,7 @@ async function carga(){try{const d=await api('estado');D=d;if(sel&&P()&&!d.alumn
   const f=JSON.stringify([d.clases,d.mensajes,d.alumnos,sel]);if(f!==firma){firma=f;pinta()}aviso()}
  catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now()}
 const sin=(m,r)=>{$('app').dataset.m='';$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
+const inicio=()=>{const v=$('ini');v.hidden=false;v.innerHTML='<div><img src="logo-512.png" alt=""><h1>Cuaderno del profe</h1><p>Tus clases de pádel, organizadas entre profe y alumno.</p><button class="b y" data-a="soy" data-r="profe">Soy profe</button><button class="b" data-a="soy" data-r="alumno">Soy alumno</button></div>'};
 // avisos
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),puesta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let reg=null,sus=null,hecho=false;const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -96,7 +102,7 @@ function aviso(){const v=$('av');let h='';if(ios&&!puesta)h='<p>Para recibir avi
  else{if(!hecho){hecho=true;manda().catch(()=>hecho=false)}if(v.dataset.ok==='1')h='<p>Avisos activados en este dispositivo.</p><button class="b" data-a="probar">Mandarme uno de prueba</button>'}
  if(v.dataset.h!==h){v.dataset.h=h;v.innerHTML=h}v.hidden=!h}
 const local=()=>{const d=new Date(Date.now()+864e5);d.setMinutes(0,0,0);return new Date(+d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-const A={frase:(d,b)=>{$('tx').value=b.textContent;$('tx').focus()},
+const A={volver:()=>inicio(),soy:d=>{$('ini').innerHTML=`<div><img src="logo-512.png" alt=""><h1>${d.r==='profe'?'Hola, profe':'Hola'}</h1><p>${d.r==='profe'?'Pegá tu link de profe para entrar a tus clases.':'Tu profe te manda un link personal por WhatsApp. Tocalo, o pegalo acá.'}</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><button class="b y">Entrar</button></form><button class="b" data-a="volver">Volver</button></div>`},frase:(d,b)=>{$('tx').value=b.textContent;$('tx').focus()},
  decidir:(d,b)=>intenta(async()=>{const r=await api('decidir',{clase:d.i,r:d.r});toast(r.avisos?'El alumno ya recibió el aviso.':'Guardado. El alumno lo ve al abrir su link.');await carga()},b),
  recordar:(d,b)=>intenta(async()=>{const r=await api('recordar',{clase:d.i});toast(r.avisos?'Recordatorio enviado.':'Este alumno todavía no activó los avisos.')},b),
  x:()=>$('dl').close(),recargar:()=>carga(),abrir:d=>{sel=d.i;firma='';carga();pinta()},
@@ -123,6 +129,6 @@ document.addEventListener('visibilitychange',()=>{if(D&&document.visibilityState
 let chica=innerWidth<=760;addEventListener('resize',()=>{const n=innerWidth<=760;if(n!==chica){chica=n;if(D)pinta()}});
 // En Android el alto lo resuelve el navegador (interactive-widget), sin código. Solo iPhone necesita ayuda.
 if(ios&&window.visualViewport){const vv=window.visualViewport;let u=0;vv.addEventListener('resize',()=>{const h=Math.round(vv.height);if(Math.abs(h-u)<80)return;u=h;document.body.style.height=h+'px'})}
-if(!OK.test(t))sin('Falta tu link personal');else inicioSW().then(carga);
+if(!OK.test(t))inicio();else inicioSW().then(carga);
 }
 </script></body></html>
