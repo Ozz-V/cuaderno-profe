@@ -32,6 +32,9 @@ textarea{min-height:70px;resize:vertical}.t2{display:grid;grid-template-columns:
 .fr{display:flex;gap:7px;overflow-x:auto;padding:8px 16px 0;scrollbar-width:none}.fr button{flex:none;min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:none;padding:4px 14px;font-weight:600}
 header img{width:36px;height:36px;border-radius:9px;flex:none}header h1{flex:1}
 #ini{position:fixed;inset:0;z-index:8;overflow-y:auto;color:#fff;background:linear-gradient(145deg,#1c57cc,#153a86 45%,#0c1730);display:grid;place-items:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom))}
+#spl{position:fixed;inset:0;z-index:20;background:linear-gradient(145deg,#1c57cc,#153a86 45%,#0c1730);display:grid;place-content:center;justify-items:center;gap:38px;transition:opacity .35s}#spl.fin{opacity:0;pointer-events:none}
+#spl img{width:min(46vw,210px,32vh);border-radius:22.5%;box-shadow:0 18px 50px #0008}#spl svg{width:58px;height:58px;animation:gira .9s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#spl svg{animation-duration:4s}#spl{transition:none}}
 #ini>div{display:grid;gap:14px;width:100%;max-width:360px;justify-items:center}#ini img{width:min(46vw,210px,32vh);border-radius:22.5%;box-shadow:0 18px 50px #0008}#ini h1{font-size:44px;margin-top:8px}#ini p{font-size:18px;margin-bottom:10px;text-wrap:balance}
 #ini .b{width:100%;min-height:54px;font-size:18px}#ini .b:not(.y){border-color:#ffffff99;color:#fff}#ini form{display:grid;gap:10px;width:100%}#ini input{background:#fff;color:#0d1b3d;border-color:#fff}
 .vac{margin:auto;text-align:center;padding:24px;max-width:420px;display:grid;gap:12px;color:var(--mut)}
@@ -43,8 +46,9 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 @media(max-height:540px) and (max-width:760px){#av,#cl .r,#cl .f{display:none!important}.cl{padding-block:8px}}
 @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#lista{border:0}#app.ch #lista,#app:not(.ch):not(.al) #chat{display:none}}
 </style></head><body>
+<div id="spl" role="status" aria-label="Cargando"><img src="logo-512.png" alt=""><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pe" cx=".36" cy=".32" r=".8"><stop stop-color="#f2ff8a"/><stop offset=".6" stop-color="#dff24a"/><stop offset="1" stop-color="#a9bd22"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#pe)"/><path d="M18 14Q44 50 18 86M82 14Q56 50 82 86" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
 <div id="ini" hidden></div>
-<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 6</span><button id="mas" hidden>Alumno nuevo</button></header>
+<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 7</span><button id="mas" hidden>Alumno nuevo</button></header>
 <div id="av" hidden></div>
 <main id="app"><div class="vac"><p>Cargando…</p></div></main>
 <dialog id="dl"></dialog><div id="to" role="status"></div>
@@ -56,6 +60,8 @@ const K='profe-llave',OK=/^[0-9a-f]{40,64}$/;let t=location.hash.slice(1),D=null
 try{if(OK.test(t))localStorage.setItem(K,t);else t=localStorage.getItem(K)||''}catch{}
 if(OK.test(t))history.replaceState(null,'','#'+t); // el link queda en la dirección para que iPhone lo guarde al agregar a inicio
 addEventListener('hashchange',()=>{if(OK.test(location.hash.slice(1))&&location.hash.slice(1)!==t)location.reload()});
+// Portada de carga: se ve al menos un segundo, para que no sea un parpadeo, y se va cuando ya hay algo que mostrar.
+let spl=$('spl');const entra=()=>{if(!spl)return;const v=spl;spl=null;setTimeout(()=>{v.classList.add('fin');setTimeout(()=>v.remove(),400)},Math.max(0,1100-performance.now()))};setTimeout(entra,12000);
 let tt;const toast=x=>{$('to').textContent=x;clearTimeout(tt);tt=setTimeout(()=>$('to').textContent='',3500)};
 async function api(a,x={}){let r,j;try{r=await fetch(API,{method:'POST',body:JSON.stringify({t,a,...x})});j=await r.json()}catch{throw Error('Sin conexión. Probá de nuevo.')}if(!r.ok){const e=Error(j.error||'Algo falló.');e.st=r.status;throw e}return j}
 const intenta=async(f,b)=>{if(b)b.disabled=true;try{return await f()}catch(e){toast(e.message);return null}finally{if(b)b.disabled=false}};
@@ -86,9 +92,9 @@ function pinta(){const a=P()?D.alumnos.find(x=>x.id===sel):{id:null},K2=D.clases
 async function carga(){try{const d=await api('estado');D=d;if(sel&&P()&&!d.alumnos.some(x=>x.id===sel))sel=null;
   const otro=P()?'alumno':'profe';if((!P()||sel)&&document.visibilityState==='visible'&&suyos(sel).some(m=>m.de===otro&&!m.leido)){suyos(sel).forEach(m=>{if(m.de===otro)m.leido=true});api('leido',{alumno:sel}).catch(()=>{})}
   const f=JSON.stringify([d.clases,d.mensajes,d.alumnos,sel]);if(f!==firma){firma=f;pinta()}aviso()}
- catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now()}
+ catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now();entra()}
 const sin=(m,r)=>{$('app').dataset.m='';$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
-const inicio=()=>{const v=$('ini');v.hidden=false;v.innerHTML='<div><img src="logo-512.png" alt=""><h1>Cuaderno del profe</h1><p>Tus clases de pádel, organizadas entre profe y alumno.</p><button class="b y" data-a="soy" data-r="profe">Soy profe</button><button class="b" data-a="soy" data-r="alumno">Soy alumno</button></div>'};
+const inicio=()=>{entra();const v=$('ini');v.hidden=false;v.innerHTML='<div><img src="logo-512.png" alt=""><h1>Cuaderno del profe</h1><p>Tus clases de pádel, organizadas entre profe y alumno.</p><button class="b y" data-a="soy" data-r="profe">Soy profe</button><button class="b" data-a="soy" data-r="alumno">Soy alumno</button></div>'};
 // avisos
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),puesta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let reg=null,sus=null,hecho=false;const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
