@@ -28,3 +28,16 @@ alter table public.alumnos
   add column genero text not null default '' check (genero in ('','Mujer','Varón','Otro')),
   add column nivel text not null default '' check (nivel in ('','Inicial','Intermedio','Avanzado','Competición')),
   add column nota text not null default '' check (length(nota) <= 500);
+
+-- Recordatorios y respuestas. El trabajo de pg_cron llama a la función "api" cada 5 minutos.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+alter table public.clases drop constraint clases_estado_check;
+alter table public.clases
+  add constraint clases_estado_check check (estado in ('pendiente','va','tarde','no_puede')),
+  add column decision text not null default 'pendiente' check (decision in ('pendiente','confirmada','suspendida')),
+  add column clave_alumno text not null unique default encode(extensions.gen_random_bytes(20),'hex'),
+  add column clave_profe text not null unique default encode(extensions.gen_random_bytes(20),'hex'),
+  add column aviso_2h timestamptz,
+  add column aviso_1h timestamptz;
+create index on public.clases (inicio);
