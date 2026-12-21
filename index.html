@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Cuaderno del profe</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1553c7">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Profe">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
@@ -34,6 +34,7 @@ textarea{min-height:70px;resize:vertical}.t2{display:grid;grid-template-columns:
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 20px));max-height:calc(100% - 20px);padding:20px}dialog::backdrop{background:#0b1730b8}dialog form,.sh{display:grid;gap:13px}label{font-weight:600;font-size:14px;display:grid;gap:4px}ol{margin:0;padding-left:22px;display:grid;gap:8px}
 #qr{background:#fff;padding:14px;border-radius:10px;justify-self:center}#qr svg{display:block;width:210px;height:210px}
 #to{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;width:max-content;max-width:92vw;z-index:9}#to:empty{display:none}
+.tec #av,.tec #cl .r,.tec #cl .f{display:none!important}.tec .cl{padding-block:8px}
 @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#lista{border:0}#app.ch #lista,#app:not(.ch):not(.al) #chat{display:none}}
 </style></head><body>
 <header><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><button id="mas" hidden>Alumno nuevo</button></header>
@@ -61,21 +62,25 @@ const ficha=a=>open(`<form id="fal" ${a.id?`data-i="${a.id}"`:''}><h2>${a.id?'Da
 const suyos=i=>D.mensajes.filter(m=>!P()||m.alumno_id===i);
 function pinta(){const a=P()?D.alumnos.find(x=>x.id===sel):{id:null},K2=D.clases.filter(x=>!P()||x.alumno_id===sel),c=K2.find(x=>x.decision!=="suspendida")||K2[0],app=$('app');
  app.className=P()?(sel?'ch':''):'al';$('ti').textContent=P()?(sel&&innerWidth<=760?tot(a):'Cuaderno del profe'):'Clases con '+D.profe;$('mas').hidden=!P()||(sel&&innerWidth<=760);$('atras').hidden=!P()||!sel||innerWidth>760;
- const bor=$('tx')?.value||'',foco=document.activeElement?.id==='tx';
- const lista=P()?`<section id="lista">${D.alumnos.map(x=>{const m=suyos(x.id),n=m.filter(y=>y.de==='alumno'&&!y.leido).length;return`<button class="li" data-a="abrir" data-i="${x.id}" aria-current="${x.id===sel}"><span><b>${E(tot(x))}</b><small>${m[0]?E((m[0].de==='profe'?'Vos: ':'')+m[0].texto):'Sin mensajes'}</small></span>${n?`<i aria-label="${n} sin leer">${n}</i>`:''}</button>`}).join('')||'<p class="vac">Agregá tu primer alumno.</p>'}</section>`:'';
+ const lista=P()?`${D.alumnos.map(x=>{const m=suyos(x.id),n=m.filter(y=>y.de==='alumno'&&!y.leido).length;return`<button class="li" data-a="abrir" data-i="${x.id}" aria-current="${x.id===sel}"><span><b>${E(tot(x))}</b><small>${m[0]?E((m[0].de==='profe'?'Vos: ':'')+m[0].texto):'Sin mensajes'}</small></span>${n?`<i aria-label="${n} sin leer">${n}</i>`:''}</button>`}).join('')||'<p class="vac">Agregá tu primer alumno.</p>'}`:'';
  const dec=c?c.decision:'',fin=dec==='suspendida';
- const cl=P()?`<div class="cl"><div><h2>${E(a?tot(a):'')}</h2>${a&&(a.nivel||a.telefono)?`<p>${E([a.nivel,tv(a.telefono)].filter(Boolean).join(', '))}</p>`:''}<p>${c?fe(c.inicio)+'. '+(fin?'<span class="no">Suspendida</span>':est[c.estado]+(dec==='confirmada'?(c.estado==='no_puede'?', falta aprobada':', confirmada por vos'):'')):'Sin clases próximas.'}</p></div>
+ const cl=P()?`<div><h2>${E(a?tot(a):'')}</h2>${a&&(a.nivel||a.telefono)?`<p>${E([a.nivel,tv(a.telefono)].filter(Boolean).join(', '))}</p>`:''}<p>${c?fe(c.inicio)+'. '+(fin?'<span class="no">Suspendida</span>':est[c.estado]+(dec==='confirmada'?(c.estado==='no_puede'?', falta aprobada':', confirmada por vos'):'')):'Sin clases próximas.'}</p></div>
   ${c&&!fin?`<div class="r">${dec==='confirmada'?'':`<button class="b p" data-a="decidir" data-r="confirmar" data-i="${c.id}">${c.estado==='no_puede'?'Aprobar falta':'Confirmar'}</button>`}${c.estado==='no_puede'?'':`<button class="b d" data-a="decidir" data-r="suspender" data-i="${c.id}">Suspender</button><button class="b" data-a="recordar" data-i="${c.id}">Recordar</button>`}</div>`:''}
-  <div class="f"><button class="b y" data-a="link">Link del alumno</button><button class="b" data-a="clase">Agregar clase</button><button class="b" data-a="datos">Datos</button></div></div>`
-  :`<div class="cl">${c?`<div><p>Tu próxima clase</p><h2>${fe(c.inicio)}</h2><p>${fin?'<span class="no">Tu profe suspendió esta clase.</span>':c.estado==='pendiente'?'¿Vas a venir?':'Tu respuesta: '+{va:'<span class="va">voy</span>',tarde:'<span class="va">voy, llego tarde</span>',no_puede:'<span class="no">no puedo ir</span>'}[c.estado]+(dec==='confirmada'?(c.estado==='no_puede'?'. Tu profe aprobó la falta.':'. Tu profe confirmó.'):'')}</p></div>${fin?'':`<div class="r">${[['va','Voy'],['tarde','Llego tarde'],['no_puede','No puedo ir']].map(([k,l])=>`<button class="b ${k==='va'?'p':k==='no_puede'?'d':''}" data-a="resp" data-r="${k}" data-i="${c.id}">${l}</button>`).join('')}</div>`}`:'<p>No tenés clases próximas.</p>'}</div>`;
+  <div class="f"><button class="b y" data-a="link">Link del alumno</button><button class="b" data-a="clase">Agregar clase</button><button class="b" data-a="datos">Datos</button></div>`
+  :`${c?`<div><p>Tu próxima clase</p><h2>${fe(c.inicio)}</h2><p>${fin?'<span class="no">Tu profe suspendió esta clase.</span>':c.estado==='pendiente'?'¿Vas a venir?':'Tu respuesta: '+{va:'<span class="va">voy</span>',tarde:'<span class="va">voy, llego tarde</span>',no_puede:'<span class="no">no puedo ir</span>'}[c.estado]+(dec==='confirmada'?(c.estado==='no_puede'?'. Tu profe aprobó la falta.':'. Tu profe confirmó.'):'')}</p></div>${fin?'':`<div class="r">${[['va','Voy'],['tarde','Llego tarde'],['no_puede','No puedo ir']].map(([k,l])=>`<button class="b ${k==='va'?'p':k==='no_puede'?'d':''}" data-a="resp" data-r="${k}" data-i="${c.id}">${l}</button>`).join('')}</div>`}`:'<p>No tenés clases próximas.</p>'}`;
  const M=suyos(sel).slice().reverse();
- app.innerHTML=lista+(P()&&!sel?'<section id="chat"><p class="vac">Elegí un alumno para ver sus mensajes.</p></section>':`<section id="chat">${cl}<div id="ms" aria-live="polite">${M.map(m=>`<div class="m ${m.de===D.rol?'y':''}">${E(m.texto)}<time>${ho(m.creado)}</time></div>`).join('')||'<p class="vac">Todavía no hay mensajes.</p>'}</div><div class="fr" aria-label="Mensajes rápidos">${FR[D.rol].map(x=>`<button type="button" data-a="frase">${x}</button>`).join('')}</div><form id="env"><input id="tx" maxlength="500" placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="b p">Enviar</button></form></section>`);
- if($('tx')){$('tx').value=bor;if(foco)$('tx').focus();$('ms').scrollTop=1e9}}
+ // El esqueleto se arma una sola vez por conversación; después solo cambia el contenido.
+ // La caja de texto no se vuelve a crear: si no, en el celular el teclado se cierra y se abre.
+ const marco=D.rol+(sel||'');
+ if(app.dataset.m!==marco){app.dataset.m=marco;app.innerHTML=(P()?'<section id="lista"></section>':'')+(P()&&!sel?'<section id="chat"><p class="vac">Elegí un alumno para ver sus mensajes.</p></section>':`<section id="chat"><div class="cl" id="cl"></div><div id="ms" aria-live="polite"></div><div class="fr" aria-label="Mensajes rápidos">${FR[D.rol].map(x=>`<button type="button" data-a="frase">${x}</button>`).join('')}</div><form id="env"><input id="tx" maxlength="500" placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="b p">Enviar</button></form></section>`)}
+ const pon=(id,h)=>{const e=$(id);if(e&&e._h!==h){e._h=h;e.innerHTML=h;return true}};
+ pon('lista',lista);pon('cl',cl);
+ if(pon('ms',M.map(m=>`<div class="m ${m.de===D.rol?'y':''}">${E(m.texto)}<time>${ho(m.creado)}</time></div>`).join('')||'<p class="vac">Todavía no hay mensajes.</p>'))$('ms').scrollTop=1e9}
 async function carga(){try{const d=await api('estado');D=d;if(sel&&P()&&!d.alumnos.some(x=>x.id===sel))sel=null;
   const otro=P()?'alumno':'profe';if((!P()||sel)&&document.visibilityState==='visible'&&suyos(sel).some(m=>m.de===otro&&!m.leido)){suyos(sel).forEach(m=>{if(m.de===otro)m.leido=true});api('leido',{alumno:sel}).catch(()=>{})}
   const f=JSON.stringify([d.clases,d.mensajes,d.alumnos,sel]);if(f!==firma){firma=f;pinta()}aviso()}
  catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now()}
-const sin=(m,r)=>{$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
+const sin=(m,r)=>{$('app').dataset.m='';$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
 // avisos
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),puesta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let reg=null,sus=null,hecho=false;const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -107,13 +112,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)
 $('atras').onclick=()=>{sel=null;firma='';pinta()};
 $('mas').onclick=()=>ficha({});
 document.addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('button');
- if(e.target.id==='env'){const x=$('tx').value.trim();if(!x)return;intenta(async()=>{await api('mensaje',{texto:x,alumno:sel});if($('tx'))$('tx').value='';await carga();$('tx')?.focus()},b)}
+ if(e.target.id==='env'){const x=$('tx').value.trim();if(!x||e.target._o)return;e.target._o=1;intenta(async()=>{await api('mensaje',{texto:x,alumno:sel});if($('tx'))$('tx').value='';$('tx')?.focus();await carga()},null).finally(()=>e.target._o=0)}
  if(e.target.id==='fal')intenta(async()=>{const i=e.target.dataset.i,r=await api(i?'editar':'alumno',{...Object.fromEntries(new FormData(e.target)),alumno:i});if(!i)sel=r.id;$('dl').close();toast('Datos guardados');await carga()},b);
  if(e.target.id==='fcl')intenta(async()=>{const r=await api('clase',{alumno:sel,inicio:new Date($('ini').value).toISOString()});$('dl').close();toast(r.avisos?'Clase agregada. El alumno recibió el aviso.':'Clase agregada.');await carga()},b);
  if(e.target.id==='pega'){const m=$('lk').value.match(/[0-9a-f]{40,64}/);if(m){location.hash=m[0];location.reload()}else toast('Ese link no está completo.')}});
 setInterval(()=>{if(D&&document.visibilityState==='visible'&&Date.now()-ultimo>4500)carga()},5000);
 document.addEventListener('visibilitychange',()=>{if(D&&document.visibilityState==='visible')carga()});
-addEventListener('resize',()=>D&&pinta());
+let chica=innerWidth<=760;addEventListener('resize',()=>{const n=innerWidth<=760;if(n!==chica){chica=n;if(D)pinta()}});
+// Con el teclado abierto la app ocupa solo lo que queda visible, y se esconde lo que no hace falta para escribir.
+const vv=window.visualViewport,alto=()=>{const h=Math.round(vv.height);document.body.style.height=h+'px';const t=h<540&&document.activeElement?.id==='tx';if(document.body.classList.toggle('tec',t))scrollTo(0,0);if($('ms'))$('ms').scrollTop=1e9};
+if(vv&&matchMedia('(pointer:coarse)').matches)vv.addEventListener('resize',alto);
 if(!OK.test(t))sin('Falta tu link personal');else inicioSW().then(carga);
 }
 </script></body></html>
