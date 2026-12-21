@@ -1,4 +1,4 @@
-# Cuaderno del profe
+# RD Padel
 
 App web para profesores de pádel. Primera prueba: mensajes y notificaciones entre profe y alumno.
 

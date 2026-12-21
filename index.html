@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Cuaderno del profe</title>
+<title>RD Padel</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1553c7">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Profe">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RD Padel">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="logo-180.png"><link rel="icon" href="logo-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
 <style>
@@ -48,7 +48,7 @@ dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:m
 </style></head><body>
 <div id="spl" role="status" aria-label="Cargando"><img src="logo-512.png" alt=""><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="pe" cx=".36" cy=".32" r=".8"><stop stop-color="#f2ff8a"/><stop offset=".6" stop-color="#dff24a"/><stop offset="1" stop-color="#a9bd22"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#pe)"/><path d="M18 14Q44 50 18 86M82 14Q56 50 82 86" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg></div>
 <div id="ini" hidden></div>
-<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><span id="ver">versión 7</span><button id="mas" hidden>Alumno nuevo</button></header>
+<header><img src="logo-192.png" alt=""><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">RD Padel</h1><span id="ver">versión 8</span><button id="mas" hidden>Alumno nuevo</button></header>
 <div id="av" hidden></div>
 <main id="app"><div class="vac"><p>Cargando…</p></div></main>
 <dialog id="dl"></dialog><div id="to" role="status"></div>
@@ -74,7 +74,7 @@ const op=(l,v,n)=>`<option value="">${n}</option>`+l.map(x=>`<option ${x===v?'se
 const ficha=a=>open(`<form id="fal" ${a.id?`data-i="${a.id}"`:''}><h2>${a.id?'Datos del alumno':'Alumno nuevo'}</h2><div class="t2"><label>Nombre<input name="nombre" maxlength="60" value="${E(a.nombre)}" required></label><label>Apellido<input name="apellido" maxlength="60" value="${E(a.apellido)}"></label></div><label>WhatsApp<input name="telefono" type="tel" maxlength="25" value="${E(tv(a.telefono))}" placeholder="0981 123 456"></label><label>Correo<input name="correo" type="email" maxlength="120" value="${E(a.correo)}"></label><div class="t2"><label>Género<select name="genero">${op(['Mujer','Varón','Otro'],a.genero,'Sin indicar')}</select></label><label>Nivel<select name="nivel">${op(['Inicial','Intermedio','Avanzado','Competición'],a.nivel,'Sin indicar')}</select></label></div><label>Nota privada, solo la ves vos<textarea name="nota" maxlength="500">${E(a.nota)}</textarea></label><button class="b p">Guardar</button>${X}${a.id?'<button class="b d" type="button" data-a="borrar">Borrar alumno</button>':''}</form>`);
 const suyos=i=>D.mensajes.filter(m=>!P()||m.alumno_id===i);
 function pinta(){const a=P()?D.alumnos.find(x=>x.id===sel):{id:null},K2=D.clases.filter(x=>!P()||x.alumno_id===sel),c=K2.find(x=>x.decision!=="suspendida")||K2[0],app=$('app');
- app.className=P()?(sel?'ch':''):'al';$('ti').textContent=P()?(sel&&innerWidth<=760?tot(a):'Cuaderno del profe'):'Clases con '+D.profe;$('mas').hidden=!P()||(sel&&innerWidth<=760);$('atras').hidden=!P()||!sel||innerWidth>760;
+ app.className=P()?(sel?'ch':''):'al';$('ti').textContent=P()?(sel&&innerWidth<=760?tot(a):'RD Padel'):'Clases con '+D.profe;$('mas').hidden=!P()||(sel&&innerWidth<=760);$('atras').hidden=!P()||!sel||innerWidth>760;
  const lista=P()?`${D.alumnos.map(x=>{const m=suyos(x.id),n=m.filter(y=>y.de==='alumno'&&!y.leido).length;return`<button class="li" data-a="abrir" data-i="${x.id}" aria-current="${x.id===sel}"><span><b>${E(tot(x))}</b><small>${m[0]?E((m[0].de==='profe'?'Vos: ':'')+m[0].texto):'Sin mensajes'}</small></span>${n?`<i aria-label="${n} sin leer">${n}</i>`:''}</button>`}).join('')||'<p class="vac">Agregá tu primer alumno.</p>'}`:'';
  const dec=c?c.decision:'',fin=dec==='suspendida';
  const cl=P()?`<div><h2>${E(a?tot(a):'')}</h2>${a&&(a.nivel||a.telefono)?`<p>${E([a.nivel,tv(a.telefono)].filter(Boolean).join(', '))}</p>`:''}<p>${c?fe(c.inicio)+'. '+(fin?'<span class="no">Suspendida</span>':est[c.estado]+(dec==='confirmada'?(c.estado==='no_puede'?', falta aprobada':', confirmada por vos'):'')):'Sin clases próximas.'}</p></div>
@@ -94,7 +94,7 @@ async function carga(){try{const d=await api('estado');D=d;if(sel&&P()&&!d.alumn
   const f=JSON.stringify([d.clases,d.mensajes,d.alumnos,sel]);if(f!==firma){firma=f;pinta()}aviso()}
  catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now();entra()}
 const sin=(m,r)=>{$('app').dataset.m='';$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
-const inicio=()=>{entra();const v=$('ini');v.hidden=false;v.innerHTML='<div><img src="logo-512.png" alt=""><h1>Cuaderno del profe</h1><p>Tus clases de pádel, organizadas entre profe y alumno.</p><button class="b y" data-a="soy" data-r="profe">Soy profe</button><button class="b" data-a="soy" data-r="alumno">Soy alumno</button></div>'};
+const inicio=()=>{entra();const v=$('ini');v.hidden=false;v.innerHTML='<div><img src="logo-512.png" alt=""><h1>RD Padel</h1><p>Tus clases de pádel, organizadas entre profe y alumno.</p><button class="b y" data-a="soy" data-r="profe">Soy profe</button><button class="b" data-a="soy" data-r="alumno">Soy alumno</button></div>'};
 // avisos
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),puesta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let reg=null,sus=null,hecho=false;const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
@@ -114,7 +114,7 @@ const A={volver:()=>inicio(),soy:d=>{$('ini').innerHTML=`<div><img src="logo-512
  x:()=>$('dl').close(),recargar:()=>carga(),abrir:d=>{sel=d.i;firma='';carga();pinta()},
  activar:(d,b)=>intenta(async()=>{const p=await Notification.requestPermission();if(p!=='granted'){aviso();throw Error('No aceptaste los avisos.')}const k=u8(D.clave);try{sus=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}catch(e){const v=await reg.pushManager.getSubscription();if(v)await v.unsubscribe();sus=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}).catch(()=>{throw Error('El navegador no pudo activar los avisos.')})}await manda();hecho=true;$('av').dataset.ok='1';aviso()},b),
  probar:(d,b)=>intenta(async()=>{const r=await api('probar');toast(r.avisos?'Enviado. Tiene que aparecer en unos segundos.':'No se pudo entregar el aviso.');if(r.avisos){$('av').dataset.ok='';setTimeout(aviso,6000)}},b),
- ios:()=>open(`<div class="sh"><h2>Agregar a inicio en iPhone</h2><ol><li>Tocá el botón <b>Compartir</b> (un cuadrado con una flecha hacia arriba).</li><li>Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.</li><li>Cerrá Safari y abrí el ícono nuevo, <b>Profe</b>.</li><li>Tocá <b>Activar avisos</b> y aceptá.</li></ol>${X}</div>`),
+ ios:()=>open(`<div class="sh"><h2>Agregar a inicio en iPhone</h2><ol><li>Tocá el botón <b>Compartir</b> (un cuadrado con una flecha hacia arriba).</li><li>Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.</li><li>Cerrá Safari y abrí el ícono nuevo, <b>RD Padel</b>.</li><li>Tocá <b>Activar avisos</b> y aceptá.</li></ol>${X}</div>`),
  resp:(d,b)=>intenta(async()=>{const r=await api('responder',{clase:d.i,r:d.r});toast(r.avisos?'Tu profe ya recibió el aviso.':'Guardado. Tu profe lo ve al abrir la app.');await carga()},b),
  link:()=>{const a=D.alumnos.find(x=>x.id===sel),l=location.origin+location.pathname+'#'+a.token,q=qrcode(0,'M');q.addData(l);q.make();open(`<div class="sh"><h2>Link de ${E(tot(a))}</h2><p>Escaneá este código con el teléfono, o mandale el link. Es personal: quien lo tenga puede escribir como ${E(a.nombre)}.</p><div id="qr">${q.createSvgTag({scalable:true,margin:0})}</div><button class="b p" data-a="copia" data-l="${E(l)}">Copiar link</button><a class="b" target="_blank" rel="noopener" href="https://wa.me/${a.telefono||''}?text=${encodeURIComponent('Hola '+a.nombre+', este es tu link para ver tus clases y escribirme: '+l)}">Enviar por WhatsApp</a>${X}</div>`)},
  copia:async d=>{try{await navigator.clipboard.writeText(d.l);toast('Link copiado')}catch{toast('No se pudo copiar')}},

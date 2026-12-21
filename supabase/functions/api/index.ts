@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
         try { if (!permitido(s.endpoint) || un64(k.p256dh).length !== 65 || un64(k.auth).length !== 16) throw 0; } catch { throw new Mal("Este navegador no permite avisos."); }
         ok(await db.from("avisos").upsert({ endpoint: s.endpoint, p256dh: k.p256dh, auth: k.auth, profe_id: q.profe.id, alumno_id: A ?? null })); return R({});
       }
-      case "probar": return R({ avisos: await avisar(q.profe.id, A ?? null, "Funciona", "Así te van a llegar los avisos de Cuaderno del profe.") });
+      case "probar": return R({ avisos: await avisar(q.profe.id, A ?? null, "Funciona", "Así te van a llegar los avisos de RD Padel.") });
       case "responder": case "decidir": case "recordar": {
         if (P !== (b.a !== "responder")) break; if (!UU.test(b.clase ?? "")) throw new Mal("Esa clase ya no existe.");
         const c = ok(await db.from("clases").select(CLASE).eq("id", b.clase).eq("profe_id", q.profe.id).maybeSingle()) as any; if (!P && c?.alumno_id !== A) throw new Mal("Esa clase ya no existe.");

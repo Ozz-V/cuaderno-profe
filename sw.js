@@ -8,7 +8,7 @@ const ventanas = () => self.clients.matchAll({ type: 'window', includeUncontroll
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch {}
   e.waitUntil((async () => {
-    await muestra(d.titulo || 'Cuaderno del profe', { body: d.texto || 'Tenés un aviso nuevo.', data: { k: d.k }, actions: d.botones || [], ...(d.tag ? { tag: d.tag, renotify: true } : {}) });
+    await muestra(d.titulo || 'RD Padel', { body: d.texto || 'Tenés un aviso nuevo.', data: { k: d.k }, actions: d.botones || [], ...(d.tag ? { tag: d.tag, renotify: true } : {}) });
     for (const c of await ventanas()) c.postMessage('nuevo');
   })());
 });
