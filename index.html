@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Cuaderno del profe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1553c7">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Profe">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#0d1b3d,#eef3ff);--mut:light-dark(#53607d,#a9b6d6);--line:light-dark(#d5dceb,#2b3c63);--soft:light-dark(#eef3fd,#142447);--blue:#1553c7;--act:light-dark(#1553c7,#8fb6ff);--ball:#dff24a;--bad:light-dark(#b3261e,#ff9d94);--ok:light-dark(#146c3c,#7fdca4)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}h1{font-size:26px}h2{font-size:25px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.b{min-height:46px;border-radius:10px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:700;padding:6px 14px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.b.p{background:var(--blue);border-color:var(--blue);color:#fff}.b.y{background:var(--ball);border-color:var(--ball);color:#0d1b3d}.b.d{border-color:var(--bad);color:var(--bad)}
+header{background:var(--blue);color:#fff;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px;justify-content:space-between}
+header button{background:none;border:0;color:#fff;font-weight:700;min-height:44px;padding:0 6px}
+#av{background:var(--ball);color:#0d1b3d;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}#av .b{border-color:#0d1b3d;color:#0d1b3d}#av p{flex:1 1 220px;font-weight:600}
+#app{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);width:100%;max-width:1100px;margin:auto}#app.al{grid-template-columns:minmax(0,1fr);max-width:640px}#app>:only-child{grid-column:1/-1}
+#lista{border-right:1px solid var(--line);overflow-y:auto;padding:12px}
+.li{width:100%;border:0;background:none;text-align:left;padding:11px 10px;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:62px;align-items:center}.li:hover,.li[aria-current=true]{background:var(--soft)}
+.li small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.li i{background:var(--blue);color:#fff;border-radius:12px;font:700 13px/24px Barlow;min-width:24px;text-align:center;padding:0 6px}
+#chat{display:flex;flex-direction:column;min-height:0}
+.cl{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:9px}.cl .r{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.cl .r .b{padding:6px}.cl .f{display:flex;gap:8px;flex-wrap:wrap}
+.va{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+#ms{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:7px}#ms>:first-child{margin-top:auto}
+.m{max-width:80%;padding:8px 12px;border-radius:14px 14px 14px 4px;background:var(--soft);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}.m.y{background:var(--blue);color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px}.m time{display:block;font-size:13px;opacity:.75;text-align:right}
+#env{display:flex;gap:8px;padding:10px 16px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+input{min-height:46px;width:100%;border:1.5px solid light-dark(#8793ad,#5d7099);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.vac{margin:auto;text-align:center;padding:24px;max-width:420px;display:grid;gap:12px;color:var(--mut)}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(420px,calc(100vw - 20px));max-height:calc(100% - 20px);padding:20px}dialog::backdrop{background:#0b1730b8}dialog form,.sh{display:grid;gap:13px}label{font-weight:600;font-size:14px;display:grid;gap:4px}ol{margin:0;padding-left:22px;display:grid;gap:8px}
+#qr{background:#fff;padding:14px;border-radius:10px;justify-self:center}#qr svg{display:block;width:210px;height:210px}
+#to{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;width:max-content;max-width:92vw;z-index:9}#to:empty{display:none}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr)}#lista{border:0}#app.ch #lista,#app:not(.ch):not(.al) #chat{display:none}}
+</style></head><body>
+<header><button id="atras" hidden aria-label="Volver a la lista">‹ Alumnos</button><h1 id="ti">Cuaderno del profe</h1><button id="mas" hidden>Alumno nuevo</button></header>
+<div id="av" hidden></div>
+<main id="app"><div class="vac"><p>Cargando…</p></div></main>
+<dialog id="dl"></dialog><div id="to" role="status"></div>
+<script src="qrcode.js"></script>
+<script>
+{
+const API='https://kgwwcrkawqqazajiqtiu.supabase.co/functions/v1/api',$=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const K='profe-llave',OK=/^[0-9a-f]{40,64}$/;let t=location.hash.slice(1),D=null,sel=null,firma='',ultimo=0;
+try{if(OK.test(t))localStorage.setItem(K,t);else t=localStorage.getItem(K)||''}catch{}
+if(OK.test(t))history.replaceState(null,'','#'+t); // el link queda en la dirección para que iPhone lo guarde al agregar a inicio
+addEventListener('hashchange',()=>{if(OK.test(location.hash.slice(1))&&location.hash.slice(1)!==t)location.reload()});
+let tt;const toast=x=>{$('to').textContent=x;clearTimeout(tt);tt=setTimeout(()=>$('to').textContent='',3500)};
+async function api(a,x={}){let r,j;try{r=await fetch(API,{method:'POST',body:JSON.stringify({t,a,...x})});j=await r.json()}catch{throw Error('Sin conexión. Probá de nuevo.')}if(!r.ok){const e=Error(j.error||'Algo falló.');e.st=r.status;throw e}return j}
+const intenta=async(f,b)=>{if(b)b.disabled=true;try{return await f()}catch(e){toast(e.message);return null}finally{if(b)b.disabled=false}};
+const fe=d=>{const s=new Date(d).toLocaleString('es-PY',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false});return s[0].toUpperCase()+s.slice(1)},ho=d=>{const x=new Date(d),h=x.toDateString()===new Date().toDateString();return x.toLocaleString('es-PY',{...(h?{}:{day:'numeric',month:'numeric'}),hour:'2-digit',minute:'2-digit',hour12:false})};
+const open=h=>{$('dl').innerHTML=h;if(!$('dl').open)$('dl').showModal()},X='<button class="b" type="button" data-a="x">Cerrar</button>';
+const P=()=>D.rol==='profe',est={va:'<span class="va">Va</span>',no_puede:'<span class="no">No puede ir</span>',pendiente:'Sin respuesta'};
+const suyos=i=>D.mensajes.filter(m=>!P()||m.alumno_id===i);
+function pinta(){const a=P()?D.alumnos.find(x=>x.id===sel):{id:null},c=D.clases.find(x=>!P()||x.alumno_id===sel),app=$('app');
+ app.className=P()?(sel?'ch':''):'al';$('ti').textContent=P()?(sel&&innerWidth<=760?a.nombre:'Cuaderno del profe'):'Clases con '+D.profe;$('mas').hidden=!P()||(sel&&innerWidth<=760);$('atras').hidden=!P()||!sel||innerWidth>760;
+ const bor=$('tx')?.value||'',foco=document.activeElement?.id==='tx';
+ const lista=P()?`<section id="lista">${D.alumnos.map(x=>{const m=suyos(x.id),n=m.filter(y=>y.de==='alumno'&&!y.leido).length;return`<button class="li" data-a="abrir" data-i="${x.id}" aria-current="${x.id===sel}"><span><b>${E(x.nombre)}</b><small>${m[0]?E((m[0].de==='profe'?'Vos: ':'')+m[0].texto):'Sin mensajes'}</small></span>${n?`<i aria-label="${n} sin leer">${n}</i>`:''}</button>`}).join('')||'<p class="vac">Agregá tu primer alumno.</p>'}</section>`:'';
+ const cl=P()?`<div class="cl"><div><h2>${E(a?.nombre)}</h2><p>${c?fe(c.inicio)+'. '+est[c.estado]:'Sin clases próximas.'}</p></div><div class="f"><button class="b y" data-a="link">Link del alumno</button><button class="b" data-a="clase">Agregar clase</button><button class="b d" data-a="borrar">Borrar</button></div></div>`
+  :`<div class="cl">${c?`<div><p>Tu próxima clase</p><h2>${fe(c.inicio)}</h2><p>${c.estado==='pendiente'?'¿Vas a venir?':'Tu respuesta: '+(c.estado==='va'?'<span class="va">voy</span>':'<span class="no">no puedo ir</span>')}</p></div><div class="r">${[['va','Voy'],['tarde','Llego tarde'],['no_puede','No puedo ir']].map(([k,l])=>`<button class="b ${k==='va'?'p':k==='no_puede'?'d':''}" data-a="resp" data-r="${k}" data-i="${c.id}">${l}</button>`).join('')}</div>`:'<p>No tenés clases próximas.</p>'}</div>`;
+ const M=suyos(sel).slice().reverse();
+ app.innerHTML=lista+(P()&&!sel?'<section id="chat"><p class="vac">Elegí un alumno para ver sus mensajes.</p></section>':`<section id="chat">${cl}<div id="ms" aria-live="polite">${M.map(m=>`<div class="m ${m.de===D.rol?'y':''}">${E(m.texto)}<time>${ho(m.creado)}</time></div>`).join('')||'<p class="vac">Todavía no hay mensajes.</p>'}</div><form id="env"><input id="tx" maxlength="500" placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off" enterkeyhint="send"><button class="b p">Enviar</button></form></section>`);
+ if($('tx')){$('tx').value=bor;if(foco)$('tx').focus();$('ms').scrollTop=1e9}}
+async function carga(){try{const d=await api('estado');D=d;if(sel&&P()&&!d.alumnos.some(x=>x.id===sel))sel=null;
+  const otro=P()?'alumno':'profe';if((!P()||sel)&&document.visibilityState==='visible'&&suyos(sel).some(m=>m.de===otro&&!m.leido)){suyos(sel).forEach(m=>{if(m.de===otro)m.leido=true});api('leido',{alumno:sel}).catch(()=>{})}
+  const f=JSON.stringify([d.clases,d.mensajes,d.alumnos,sel]);if(f!==firma){firma=f;pinta()}aviso()}
+ catch(e){if(e.st===401)sin('Este link no es válido o fue borrado.');else if(!D)sin(e.message,1);else toast(e.message)}ultimo=Date.now()}
+const sin=(m,r)=>{$('app').innerHTML=`<div class="vac"><h2>${E(m)}</h2>${r?'<button class="b" data-a="recargar">Probar de nuevo</button>':'<p>Abrí el link personal que te pasaron. Si lo tenés copiado, pegalo acá.</p><form id="pega"><input id="lk" aria-label="Link personal" placeholder="Pegá tu link"><p style="height:10px"></p><button class="b p">Entrar</button></form>'}</div>`};
+// avisos
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),puesta=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let reg=null,sus=null,hecho=false;const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function inicioSW(){if(!('serviceWorker'in navigator))return;try{await navigator.serviceWorker.register('sw.js');reg=await navigator.serviceWorker.ready;sus=await reg.pushManager?.getSubscription()||null}catch{}
+ navigator.serviceWorker.addEventListener('message',()=>carga())}
+const manda=()=>api('suscribir',{sub:sus.toJSON()});
+function aviso(){const v=$('av');let h='';if(ios&&!puesta)h='<p>Para recibir avisos en iPhone, agregá esta página a tu inicio.</p><button class="b" data-a="ios">Ver cómo</button>';
+ else if(!reg?.pushManager||!('Notification'in window))h='<p>Este navegador no permite avisos. Abrí el link en Chrome, Edge o Safari.</p>';
+ else if(Notification.permission==='denied')h='<p>Los avisos están bloqueados. Activalos desde los permisos de esta página en tu navegador y volvé a abrirla.</p>';
+ else if(!sus||Notification.permission!=='granted')h='<p>Activá los avisos para enterarte aunque la app esté cerrada.</p><button class="b" data-a="activar">Activar avisos</button>';
+ else{if(!hecho){hecho=true;manda().catch(()=>hecho=false)}if(v.dataset.ok==='1')h='<p>Avisos activados en este dispositivo.</p><button class="b" data-a="probar">Mandarme uno de prueba</button>'}
+ if(v.dataset.h!==h){v.dataset.h=h;v.innerHTML=h}v.hidden=!h}
+const local=()=>{const d=new Date(Date.now()+864e5);d.setMinutes(0,0,0);return new Date(+d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const A={x:()=>$('dl').close(),recargar:()=>carga(),abrir:d=>{sel=d.i;firma='';carga();pinta()},
+ activar:(d,b)=>intenta(async()=>{const p=await Notification.requestPermission();if(p!=='granted'){aviso();throw Error('No aceptaste los avisos.')}const k=u8(D.clave);try{sus=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}catch(e){const v=await reg.pushManager.getSubscription();if(v)await v.unsubscribe();sus=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}).catch(()=>{throw Error('El navegador no pudo activar los avisos.')})}await manda();hecho=true;$('av').dataset.ok='1';aviso()},b),
+ probar:(d,b)=>intenta(async()=>{const r=await api('probar');toast(r.avisos?'Enviado. Tiene que aparecer en unos segundos.':'No se pudo entregar el aviso.');if(r.avisos){$('av').dataset.ok='';setTimeout(aviso,6000)}},b),
+ ios:()=>open(`<div class="sh"><h2>Agregar a inicio en iPhone</h2><ol><li>Tocá el botón <b>Compartir</b> (un cuadrado con una flecha hacia arriba).</li><li>Elegí <b>Agregar a inicio</b> y tocá <b>Agregar</b>.</li><li>Cerrá Safari y abrí el ícono nuevo, <b>Profe</b>.</li><li>Tocá <b>Activar avisos</b> y aceptá.</li></ol>${X}</div>`),
+ resp:(d,b)=>intenta(async()=>{const r=await api('responder',{clase:d.i,r:d.r});toast(r.avisos?'Tu profe ya recibió el aviso.':'Guardado. Tu profe lo ve al abrir la app.');await carga()},b),
+ link:()=>{const a=D.alumnos.find(x=>x.id===sel),l=location.origin+location.pathname+'#'+a.token,q=qrcode(0,'M');q.addData(l);q.make();open(`<div class="sh"><h2>Link de ${E(a.nombre)}</h2><p>Escaneá este código con el teléfono, o mandale el link. Es personal: quien lo tenga puede escribir como ${E(a.nombre)}.</p><div id="qr">${q.createSvgTag({scalable:true,margin:0})}</div><button class="b p" data-a="copia" data-l="${E(l)}">Copiar link</button><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Hola '+a.nombre+', este es tu link para ver tus clases y escribirme: '+l)}">Enviar por WhatsApp</a>${X}</div>`)},
+ copia:async d=>{try{await navigator.clipboard.writeText(d.l);toast('Link copiado')}catch{toast('No se pudo copiar')}},
+ clase:()=>open(`<form id="fcl"><h2>Agregar clase</h2><label>Día y hora<input type="datetime-local" id="ini" value="${local()}" required></label><button class="b p">Agregar y avisar</button>${X}</form>`),
+ borrar:()=>open(`<div class="sh"><h2>¿Borrar a ${E(D.alumnos.find(x=>x.id===sel).nombre)}?</h2><p>Se borran sus mensajes y clases, y su link deja de funcionar.</p><button class="b d" data-a="borrar2">Borrar</button>${X}</div>`),
+ borrar2:(d,b)=>intenta(async()=>{await api('borrar',{alumno:sel});sel=null;$('dl').close();await carga()},b)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset,b)});
+$('atras').onclick=()=>{sel=null;firma='';pinta()};
+$('mas').onclick=()=>open(`<form id="fal"><h2>Alumno nuevo</h2><label>Nombre<input id="nal" maxlength="60" required></label><button class="b p">Agregar</button>${X}</form>`);
+document.addEventListener('submit',e=>{e.preventDefault();const b=e.submitter||e.target.querySelector('button');
+ if(e.target.id==='env'){const x=$('tx').value.trim();if(!x)return;intenta(async()=>{await api('mensaje',{texto:x,alumno:sel});if($('tx'))$('tx').value='';await carga();$('tx')?.focus()},b)}
+ if(e.target.id==='fal')intenta(async()=>{const r=await api('alumno',{nombre:$('nal').value});sel=r.id;$('dl').close();await carga()},b);
+ if(e.target.id==='fcl')intenta(async()=>{const r=await api('clase',{alumno:sel,inicio:new Date($('ini').value).toISOString()});$('dl').close();toast(r.avisos?'Clase agregada. El alumno recibió el aviso.':'Clase agregada.');await carga()},b);
+ if(e.target.id==='pega'){const m=$('lk').value.match(/[0-9a-f]{40,64}/);if(m){location.hash=m[0];location.reload()}else toast('Ese link no está completo.')}});
+setInterval(()=>{if(D&&document.visibilityState==='visible'&&Date.now()-ultimo>4500)carga()},5000);
+document.addEventListener('visibilitychange',()=>{if(D&&document.visibilityState==='visible')carga()});
+addEventListener('resize',()=>D&&pinta());
+if(!OK.test(t))sin('Falta tu link personal');else inicioSW().then(carga);
+}
+</script></body></html>

@@ -1,0 +1,22 @@
+-- Todo se lee y escribe solo desde la función "api" (service_role). Sin políticas: la clave pública no ve nada.
+create table public.profes (id uuid primary key default gen_random_uuid(), nombre text not null, token_hash text not null unique, creado timestamptz not null default now());
+create table public.alumnos (id uuid primary key default gen_random_uuid(), profe_id uuid not null references public.profes on delete cascade, nombre text not null check (length(nombre) between 1 and 60), token text not null unique default encode(extensions.gen_random_bytes(20),'hex'), creado timestamptz not null default now());
+create table public.clases (id uuid primary key default gen_random_uuid(), profe_id uuid not null references public.profes on delete cascade, alumno_id uuid not null references public.alumnos on delete cascade, inicio timestamptz not null, estado text not null default 'pendiente' check (estado in ('pendiente','va','no_puede')), creado timestamptz not null default now());
+create table public.mensajes (id bigint generated always as identity primary key, profe_id uuid not null references public.profes on delete cascade, alumno_id uuid not null references public.alumnos on delete cascade, de text not null check (de in ('profe','alumno')), texto text not null check (length(texto) between 1 and 500), leido boolean not null default false, creado timestamptz not null default now());
+create table public.avisos (endpoint text primary key, profe_id uuid not null references public.profes on delete cascade, alumno_id uuid references public.alumnos on delete cascade, p256dh text not null, auth text not null, creado timestamptz not null default now());
+create table public.config (clave text primary key, valor jsonb not null);
+create index on public.alumnos (profe_id);
+create index on public.clases (profe_id, inicio);
+create index on public.clases (alumno_id);
+create index on public.mensajes (profe_id, id desc);
+create index on public.mensajes (alumno_id, id desc);
+create index on public.avisos (profe_id);
+create index on public.avisos (alumno_id);
+alter table public.profes enable row level security;
+alter table public.alumnos enable row level security;
+alter table public.clases enable row level security;
+alter table public.mensajes enable row level security;
+alter table public.avisos enable row level security;
+alter table public.config enable row level security;
+revoke all on public.profes, public.alumnos, public.clases, public.mensajes, public.avisos, public.config from anon, authenticated;
+grant select, insert, update, delete on public.profes, public.alumnos, public.clases, public.mensajes, public.avisos, public.config to service_role;
